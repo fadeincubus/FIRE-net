@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>退休计算器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .container {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(15,23,42,0.9);
+      border-radius: 16px;
+      padding: 18px 20px 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      border: 1px solid rgba(148,163,184,0.25);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 14px 0 4px;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .small-label {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .slider-row {
+      margin: 8px 0;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+    }
+
+    .value-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 0.78rem;
+      color: #e5e7eb;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30,64,175,0.5);
+      border: 1px solid rgba(129,140,248,0.6);
+      font-size: 0.78rem;
+      color: #e5e7eb;
+    }
+
+    .total-highlight {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f97316;
+    }
+
+    .number-display {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 0.85rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 6px 0;
+      font-size: 0.92rem;
+    }
+
+    .summary-line strong {
+      font-size: 0.95rem;
+    }
+
+    .big-number {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+
+    .warning {
+      color: #f97316;
+      font-size: 0.86rem;
+      margin-top: 6px;
+    }
+
+    .ok {
+      color: #34d399;
+      font-size: 0.86rem;
+      margin-top: 6px;
+    }
+
+    .years-emphasis {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #22c55e;
+    }
+
+    .inline-unit {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>退休计算器 · FIRE</h1>
+
+  <div class="container">
+    <!-- 左侧：支出 & FIRE & 提钱能花几年 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>① 年平均支出 & FIRE 计算</h2>
+        <span class="tag">单位：元 / 年</span>
+      </div>
+      <p class="card-subtitle">
+        通过滑轨调整每一项支出，系统会自动计算你的
+        <strong>年平均支出</strong> 和 <strong>FIRE 退休所需总资金（25 倍法则）</strong>。
+      </p>
+
+      <!-- 支出滑轨 -->
+      <div class="section-title">
+        <span>年平均支出拆分</span>
+        <span class="small-label">单项范围：0 – 50,000 元 / 年</span>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>住房固定</span>
+          <span class="number-display" id="val-housing"></span>
+        </div>
+        <input type="range" id="slider-housing" min="0" max="50000" step="500">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>餐饮生鲜</span>
+          <span class="number-display" id="val-food"></span>
+        </div>
+        <input type="range" id="slider-food" min="0" max="50000" step="500">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>日常消耗</span>
+          <span class="number-display" id="val-daily"></span>
+        </div>
+        <input type="range" id="slider-daily" min="0" max="50000" step="500">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>医保看病</span>
+          <span class="number-display" id="val-medical"></span>
+        </div>
+        <input type="range" id="slider-medical" min="0" max="50000" step="500">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>交通快递</span>
+          <span class="number-display" id="val-transport"></span>
+        </div>
+        <input type="range" id="slider-transport" min="0" max="50000" step="500">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>电子女友 💻💖</span>
+          <span class="number-display" id="val-egf"></span>
+        </div>
+        <input type="range" id="slider-egf" min="0" max="50000" step="500">
+      </div>
+
+      <hr style="border-color: rgba(55,65,81,0.8); margin: 14px 0;">
+
+      <div class="summary-line">
+        <span>年平均支出总计</span>
+        <span class="total-highlight" id="total-expense"></span>
+      </div>
+      <div class="summary-line">
+        <span>FIRE 退休所需金额（25 倍）</span>
+        <span class="big-number" id="fire-target"></span>
+      </div>
+      <p class="muted">假设你退休后每年支出不变，25 倍法则用于粗略估算需要的总资金。</p>
+
+      <hr style="border-color: rgba(55,65,81,0.8); margin: 14px 0;">
+
+      <div class="card-header">
+        <h3>② 回报率 & 提取率：这笔钱能花多少年？</h3>
+      </div>
+      <p class="card-subtitle">
+        这里假设每年按固定比例提取生活费，并假设资金会产生固定年化回报率。
+      </p>
+
+      <!-- 回报率 -->
+      <div class="section-title">
+        <span>年平均回报率</span>
+        <span class="small-label">0% – 100%</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>年平均回报率：<span id="return-rate-label"></span></span>
+          <span class="number-display">
+            年回报金额：
+            <span id="return-amount"></span>
+          </span>
+        </div>
+        <input type="range" id="slider-return-rate" min="0" max="100" step="0.1">
+      </div>
+
+      <!-- 提取率 -->
+      <div class="section-title">
+        <span>年平均提取率</span>
+        <span class="small-label">0% – 100%</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>年平均提取率：<span id="withdraw-rate-label"></span></span>
+          <span class="number-display">
+            年提取金额：
+            <span id="withdraw-amount"></span>
+          </span>
+        </div>
+        <input type="range" id="slider-withdraw-rate" min="0" max="100" step="0.1">
+      </div>
+
+      <div class="summary-line">
+        <span>根据当前设定，这笔退休金大约可以支撑</span>
+        <span class="years-emphasis" id="years-last"></span>
+      </div>
+      <p id="years-last-note" class="muted"></p>
+    </div>
+
+    <!-- 右侧：存钱到目标 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>③ 还有多久才能退休？</h2>
+      </div>
+      <p class="card-subtitle">
+        假设你从现在开始，每年的结余全部投入投资账户，
+        账户有 <strong>4% 年化复利</strong>，计算需要多少年才能攒到
+        <strong>FIRE 退休所需金额</strong>。
+      </p>
+
+      <div class="section-title">
+        <span>年平均收入</span>
+        <span class="small-label">0 – 300,000 元 / 年</span>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-row">
+          <span>年平均收入</span>
+          <span class="number-display" id="income-label"></span>
+        </div>
+        <input type="range" id="slider-income" min="0" max="300000" step="1000">
+      </div>
+
+      <div style="margin-top: 10px;">
+        <div class="summary-line">
+          <span>当前设定下的 年平均支出</span>
+          <span class="number-display" id="info-expense"></span>
+        </div>
+        <div class="summary-line">
+          <span>年平均结余（收入 - 支出）</span>
+          <span class="number-display" id="info-surplus"></span>
+        </div>
+        <p class="muted">
+          年平均结余不会单独显示在第一块区域，但会在这里用于计算。
+          每年结余都会投入投资账户，并享受 4% 的复利收益。
+        </p>
+      </div>
+
+      <hr style="border-color: rgba(55,65,81,0.8); margin: 14px 0;">
+
+      <div class="summary-line">
+        <span>目标：FIRE 退休所需金额</span>
+        <span class="big-number" id="target-display"></span>
+      </div>
+
+      <div class="summary-line">
+        <span>预计需要时间</span>
+        <span class="years-emphasis" id="years-to-target"></span>
+      </div>
+
+      <p id="years-to-target-note" class="muted"></p>
+
+      <div style="margin-top: 8px;">
+        <span class="tag">假设：初始投资本金 = 0</span>
+        <span class="tag">每年固定结余 + 4% 复利</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 工具函数：格式化数字
+    function formatMoney(value) {
+      if (!isFinite(value)) return "—";
+      return Math.round(value).toLocaleString("zh-CN") + " 元";
+    }
+
+    function formatYears(value) {
+      if (!isFinite(value)) return "—";
+      if (value < 0) return "—";
+      return value.toFixed(1).replace(/\.0$/, "") + " 年";
+    }
+
+    // 拿 DOM 元素
+    const sliders = {
+      housing: document.getElementById("slider-housing"),
+      food: document.getElementById("slider-food"),
+      daily: document.getElementById("slider-daily"),
+      medical: document.getElementById("slider-medical"),
+      transport: document.getElementById("slider-transport"),
+      egf: document.getElementById("slider-egf"),
+      returnRate: document.getElementById("slider-return-rate"),
+      withdrawRate: document.getElementById("slider-withdraw-rate"),
+      income: document.getElementById("slider-income")
+    };
+
+    const labels = {
+      housing: document.getElementById("val-housing"),
+      food: document.getElementById("val-food"),
+      daily: document.getElementById("val-daily"),
+      medical: document.getElementById("val-medical"),
+      transport: document.getElementById("val-transport"),
+      egf: document.getElementById("val-egf"),
+
+      totalExpense: document.getElementById("total-expense"),
+      fireTarget: document.getElementById("fire-target"),
+
+      returnRateLabel: document.getElementById("return-rate-label"),
+      withdrawRateLabel: document.getElementById("withdraw-rate-label"),
+      returnAmount: document.getElementById("return-amount"),
+      withdrawAmount: document.getElementById("withdraw-amount"),
+      yearsLast: document.getElementById("years-last"),
+      yearsLastNote: document.getElementById("years-last-note"),
+
+      incomeLabel: document.getElementById("income-label"),
+      infoExpense: document.getElementById("info-expense"),
+      infoSurplus: document.getElementById("info-surplus"),
+      targetDisplay: document.getElementById("target-display"),
+      yearsToTarget: document.getElementById("years-to-target"),
+      yearsToTargetNote: document.getElementById("years-to-target-note")
+    };
+
+    // 主更新函数
+    function updateAll() {
+      // 1. 年平均支出
+      const housing = parseFloat(sliders.housing.value) || 0;
+      const food = parseFloat(sliders.food.value) || 0;
+      const daily = parseFloat(sliders.daily.value) || 0;
+      const medical = parseFloat(sliders.medical.value) || 0;
+      const transport = parseFloat(sliders.transport.value) || 0;
+      const egf = parseFloat(sliders.egf.value) || 0;
+
+      const totalExpense = housing + food + daily + medical + transport + egf;
+      const fireTarget = totalExpense * 25;
+
+      labels.housing.textContent = formatMoney(housing);
+      labels.food.textContent = formatMoney(food);
+      labels.daily.textContent = formatMoney(daily);
+      labels.medical.textContent = formatMoney(medical);
+      labels.transport.textContent = formatMoney(transport);
+      labels.egf.textContent = formatMoney(egf);
+
+      labels.totalExpense.textContent = formatMoney(totalExpense);
+      labels.fireTarget.textContent = formatMoney(fireTarget);
+
+      // 2. 回报率 & 提取率
+      const returnRatePercent = parseFloat(sliders.returnRate.value) || 0;
+      const withdrawRatePercent = parseFloat(sliders.withdrawRate.value) || 0;
+      const returnRate = returnRatePercent / 100;
+      const withdrawRate = withdrawRatePercent / 100;
+
+      labels.returnRateLabel.textContent = returnRatePercent.toFixed(1) + " %";
+      labels.withdrawRateLabel.textContent = withdrawRatePercent.toFixed(1) + " %";
+
+      const returnAmount = fireTarget * returnRate;
+      const withdrawAmount = fireTarget * withdrawRate;
+
+      labels.returnAmount.textContent = formatMoney(returnAmount);
+      labels.withdrawAmount.textContent = formatMoney(withdrawAmount);
+
+      // 退休金能花几年：
+      // 每年资金变化 = 提取金额 - 回报金额
+      // 如果 提取金额 <= 回报金额，则理论上可以无限期使用
+      let yearsLastText = "—";
+      let noteText = "";
+
+      if (fireTarget <= 0) {
+        yearsLastText = "0 年";
+        noteText = "当前 FIRE 目标为 0，说明你的年平均支出为 0。";
+      } else if (withdrawAmount <= returnAmount) {
+        yearsLastText = "∞";
+        noteText = "在当前设定下，年回报 ≥ 年提取金额，理论上可以无限期支撑（忽略通胀、税等因素）。";
+      } else {
+        const netOutflow = withdrawAmount - returnAmount; // 每年净减少
+        const years = fireTarget / netOutflow;
+        yearsLastText = formatYears(years);
+        noteText = "简单线性估算：资金每年净减少 = 年提取金额 - 年回报金额。";
+      }
+
+      labels.yearsLast.textContent = yearsLastText;
+      labels.yearsLastNote.textContent = noteText;
+
+      // 3. 存多久才能达到 FIRE 目标（4% 复利）
+      const income = parseFloat(sliders.income.value) || 0;
+      labels.incomeLabel.textContent = formatMoney(income);
+      labels.infoExpense.textContent = formatMoney(totalExpense);
+
+      const surplus = income - totalExpense; // 年平均结余
+      labels.infoSurplus.textContent = formatMoney(surplus);
+
+      labels.targetDisplay.textContent = formatMoney(fireTarget);
+
+      let yearsToTargetText = "—";
+      let targetNote = "";
+
+      if (fireTarget <= 0) {
+        yearsToTargetText = "0 年";
+        targetNote = "当前 FIRE 目标为 0，不需要额外积累资金。";
+      } else if (surplus <= 0) {
+        yearsToTargetText = "∞";
+        targetNote = "年平均结余 ≤ 0，在当前收入与支出结构下无法攒到退休所需总资金。";
+      } else {
+        // 复利等额年金公式：
+        // FV = P * [((1 + r)^n - 1) / r]
+        // 设 FV = fireTarget, P = surplus, r = 0.04
+        // => (1 + r)^n = 1 + FV * r / P
+        // => n = ln(1 + FV * r / P) / ln(1 + r)
+        const r = 0.04;
+        const ratio = 1 + (fireTarget * r) / surplus;
+        if (ratio <= 1) {
+          yearsToTargetText = "1 年以内";
+          targetNote = "在当前设定下，一年结余和 4% 收益就能接近或达到目标。";
+        } else {
+          const n = Math.log(ratio) / Math.log(1 + r);
+          yearsToTargetText = formatYears(n);
+          targetNote = "按每年固定结余 + 4% 年化复利增长的理想化模型估算，实际情况会受工资变动、投资波动等影响。";
+        }
+      }
+
+      labels.yearsToTarget.textContent = yearsToTargetText;
+      labels.yearsToTargetNote.textContent = targetNote;
+    }
+
+    // 初始化默认值
+    function initDefaults() {
+      sliders.housing.value = 20000;
+      sliders.food.value = 15000;
+      sliders.daily.value = 8000;
+      sliders.medical.value = 5000;
+      sliders.transport.value = 6000;
+      sliders.egf.value = 3000;
+
+      sliders.returnRate.value = 4;    // 默认 4% 回报率
+      sliders.withdrawRate.value = 4;  // 默认 4% 提取率
+      sliders.income.value = 120000;   // 默认年收入 12 万
+
+      updateAll();
+    }
+
+    // 绑定事件
+    Object.values(sliders).forEach(slider => {
+      slider.addEventListener("input", updateAll);
+    });
+
+    initDefaults();
+  </script>
+</body>
+</html>
